@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Bistrot Moderne — Administration</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&family=DM+Serif+Display&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface-raised: #1c1c1c;
+            --surface-hover: #242424;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-strong: rgba(255, 255, 255, 0.1);
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --text-muted: #555;
+            --accent: #e8c547;
+            --accent-soft: rgba(232, 197, 71, 0.12);
+            --accent-glow: rgba(232, 197, 71, 0.25);
+            --success: #4ade80;
+            --success-soft: rgba(74, 222, 128, 0.12);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.12);
+            --info: #60a5fa;
+            --info-soft: rgba(96, 165, 250, 0.12);
+            --warning: #fbbf24;
+            --warning-soft: rgba(251, 191, 36, 0.12);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'DM Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* === LAYOUT === */
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 1024px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg);
+            font-size: 1.1rem;
+        }
+
+        .brand-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding-left: 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.75rem;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            margin-bottom: 0.25rem;
+            border: none;
+            background: none;
+            width: 100%;
+            font-family: inherit;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 100px;
+            font-family: var(--font-mono);
+        }
+
+        .nav-item.active .nav-badge {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* === MAIN === */
+        .main {
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        @media (max-width: 768px) {
+            .main {
+                padding: 1rem;
+            }
+        }
+
+        /* === TOP BAR === */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+        }
+
+        .page-title span {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-icon:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .time-display {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--surface);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        /* === STATS === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            transition: all var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .stat-icon.orders {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .stat-icon.pending {
+            background: var(--warning-soft);
+            color: var(--warning);
+        }
+
+        .stat-icon.ready {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .stat-icon.calls {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-trend.up {
+            color: var(--success);
+        }
+
+        .stat-trend.down {
+            color: var(--danger);
+        }
+
+        /* === SECTIONS === */
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .section-badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.875rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+        }
+
+        .btn-sm:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-sm.primary {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .btn-sm.primary:hover {
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+        .btn-sm.danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+        .btn-sm.danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* === PANELS === */
+        .section-panel {
+            display: none;
+        }
+
+        .section-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === ORDERS === */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 1400px) {
+            .orders-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .order-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all var(--transition);
+            position: relative;
+        }
+
+        .order-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .order-card.new {
+            border-color: var(--accent);
+            animation: cardPulse 2s infinite;
+        }
+
+        @keyframes cardPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 var(--accent-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px rgba(232, 197, 71, 0.05);
+            }
+        }
+
+        .order-card.urgent {
+            border-color: var(--danger);
+        }
+
+        .order-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .order-id {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .order-number {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .order-table {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--surface-raised);
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .order-time {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .order-time.urgent {
+            color: var(--danger);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .order-body {
+            padding: 1rem 1.25rem;
+        }
+
+        .order-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .order-item-img {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--surface-raised);
+            flex-shrink: 0;
+        }
+
+        .order-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-item-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.15rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .order-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .order-item-qty {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .order-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-total-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .order-total-value {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .order-footer {
+            padding: 0.875rem 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-order {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: 1px solid var(--border);
+        }
+
+        .btn-order.prepare {
+            background: var(--warning-soft);
+            color: var(--warning);
+            border-color: rgba(251, 191, 36, 0.2);
+        }
+
+        .btn-order.prepare:hover {
+            background: var(--warning);
+            color: var(--bg);
+        }
+
+        .btn-order.ready {
+            background: var(--success-soft);
+            color: var(--success);
+            border-color: rgba(74, 222, 128, 0.2);
+        }
+
+        .btn-order.ready:hover {
+            background: var(--success);
+            color: var(--bg);
+        }
+
+        .btn-order.served {
+            background: var(--info-soft);
+            color: var(--info);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        .btn-order.served:hover {
+            background: var(--info);
+            color: var(--bg);
+        }
+
+        .btn-order.cancel {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+        .btn-order.cancel:hover {
+            background: var(--danger);
+            color: var(--bg);
+        }
+
+        /* === CALLS === */
+        .calls-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .call-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all var(--transition);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .call-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .call-card.new {
+            border-color: var(--danger);
+            background: linear-gradient(90deg, var(--danger-soft) 0%, var(--surface) 100%);
+        }
+
+        .call-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--danger-soft);
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .call-card.new .call-icon {
+            animation: ring 1s infinite;
+        }
+
+        @keyframes ring {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            10% {
+                transform: rotate(-15deg);
+            }
+
+            20% {
+                transform: rotate(15deg);
+            }
+
+            30% {
+                transform: rotate(-10deg);
+            }
+
+            40% {
+                transform: rotate(10deg);
+            }
+
+            50% {
+                transform: rotate(0deg);
+            }
+        }
+
+        .call-info {
+            flex: 1;
+        }
+
+        .call-table {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .call-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .call-status {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+
+        .call-status.waiting {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .call-status.handled {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .call-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-call {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: none;
+        }
+
+        .btn-call.handle {
+            background: var(--success);
+            color: var(--bg);
+        }
+
+        .btn-call.handle:hover {
+            box-shadow: 0 0 16px rgba(74, 222, 128, 0.3);
+        }
+
+        .btn-call.dismiss {
+            background: var(--surface-raised);
+            color: var(--text-secondary);
+        }
+
+        .btn-call.dismiss:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        /* === TABLES === */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            position: relative;
+        }
+
+        .table-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .table-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .table-card.occupied {
+            border-color: var(--success);
+            background: linear-gradient(135deg, var(--success-soft) 0%, var(--surface) 100%);
+        }
+
+        .table-card.call {
+            border-color: var(--danger);
+            animation: tablePulse 1.5s infinite;
+        }
+
+        @keyframes tablePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(248, 113, 113, 0.05);
+            }
+        }
+
+        .table-number {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .table-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            display: inline-block;
+        }
+
+        .table-status.free {
+            background: var(--surface-raised);
+            color: var(--text-muted);
+        }
+
+        .table-status.occupied {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .table-status.call {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .table-info {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .table-qr {
+            margin-top: 0.75rem;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: var(--radius-sm);
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .table-qr img {
+            width: 70px;
+            height: 70px;
+        }
+
+        /* === MENU EDITOR === */
+        .menu-editor {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .menu-editor {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+        }
+
+        .editor-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.6rem 0.875rem;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: all var(--transition);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .tag-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag-option {
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+            background: var(--surface-raised);
+            color: var(--text-secondary);
+        }
+
+        .tag-option:hover {
+            border-color: var(--text-muted);
+            color: var(--text-primary);
+        }
+
+        .tag-option.selected {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .menu-list-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.75rem;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .menu-list-item:hover {
+            border-color: var(--border-strong);
+        }
+
+        .menu-list-item.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .menu-list-img {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--surface-hover);
+            flex-shrink: 0;
+        }
+
+        .menu-list-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .menu-list-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-list-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .menu-list-price {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .menu-list-actions {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .btn-xs {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all var(--transition);
+        }
+
+        .btn-xs:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-xs.danger:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* === SETTINGS === */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .settings-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+        }
+
+        .settings-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .settings-title i {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.875rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.15rem;
+        }
+
+        .setting-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--surface-hover);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: none;
+            flex-shrink: 0;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+
+        .toggle.active {
+            background: var(--accent-soft);
+        }
+
+        .toggle.active::after {
+            left: 22px;
+            background: var(--accent);
+        }
+
+        .qr-preview {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .qr-preview img {
+            width: 160px;
+            height: 160px;
+            margin-bottom: 0.75rem;
+        }
+
+        .qr-preview-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* === HISTORY TABLE === */
+        .history-table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 0.875rem 1rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 1rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .history-table tr:hover td {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pill.completed {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .status-pill.cancelled {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .status-pill.preparing {
+            background: var(--warning-soft);
+            color: var(--warning);
+        }
+
+        /* === EMPTY === */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* === TOAST === */
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+            animation: toastIn 0.3s ease;
+            min-width: 300px;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .toast-icon.success {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .toast-icon.error {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .toast-icon.info {
+            background: var(--info-soft);
+            color: var(--info);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.15rem;
+        }
+
+        .toast-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* === MOBILE NAV === */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+            z-index: 100;
+            justify-content: space-around;
+        }
+
+        @media (max-width: 1024px) {
+            .mobile-nav {
+                display: flex;
+            }
+
+            .main {
+                padding-bottom: 80px;
+            }
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .mobile-nav-item.active {
+            color: var(--accent);
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.1rem;
+        }
+
+        .mobile-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+        }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            z-index: 501;
+            min-width: 400px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            opacity: 0;
+            pointer-events: none;
+            transition: all var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--surface-raised);
+            border-radius: 50%;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+            background: var(--surface-raised);
+            color: var(--text-secondary);
+        }
+
+        .btn:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .btn.primary:hover {
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+
+        .btn.danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+        .btn.danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-hover);
+            border-radius: 3px;
+        }
+
+        ::selection {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fas fa-utensils"></i></div>
+                <div>
+                    <div class="brand-text">Le Bistrot Moderne</div>
+                    <div class="brand-sub">Tableau de bord</div>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Opérations</div>
+                <button class="nav-item active" onclick="showPanel('orders')">
+                    <i class="fas fa-receipt"></i> Commandes
+                    <span class="nav-badge" id="navBadgeOrders">3</span>
+                </button>
+                <button class="nav-item" onclick="showPanel('calls')">
+                    <i class="fas fa-bell"></i> Appels serveur
+                    <span class="nav-badge" id="navBadgeCalls">2</span>
+                </button>
+                <button class="nav-item" onclick="showPanel('history')">
+                    <i class="fas fa-clock-rotate-left"></i> Historique
+                </button>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Gestion</div>
+                <button class="nav-item" onclick="showPanel('menu')">
+                    <i class="fas fa-book-open"></i> Carte & Menu
+                </button>
+                <button class="nav-item" onclick="showPanel('tables')">
+                    <i class="fas fa-chair"></i> Tables
+                </button>
+                <button class="nav-item" onclick="showPanel('settings')">
+                    <i class="fas fa-gear"></i> Paramètres
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Système en ligne</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <h1 class="page-title">Tableau de bord <span id="currentDate">—</span></h1>
+                <div class="topbar-actions">
+                    <div class="time-display" id="clock">00:00:00</div>
+                    <button class="btn-icon has-alert" onclick="showPanel('calls')" title="Appels en attente">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <button class="btn-icon" onclick="refreshData()" title="Rafraîchir">
+                        <i class="fas fa-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Commandes aujourd'hui</span>
+                        <div class="stat-icon orders"><i class="fas fa-receipt"></i></div>
+                    </div>
+                    <div class="stat-value" id="statTotal">47</div>
+                    <div class="stat-trend up"><i class="fas fa-arrow-trend-up"></i> +12% vs hier</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">En préparation</span>
+                        <div class="stat-icon pending"><i class="fas fa-fire-burner"></i></div>
+                    </div>
+                    <div class="stat-value" id="statPending">5</div>
+                    <div class="stat-trend">Temps moyen: 8 min</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Servies</span>
+                        <div class="stat-icon ready"><i class="fas fa-check-double"></i></div>
+                    </div>
+                    <div class="stat-value" id="statServed">38</div>
+                    <div class="stat-trend up">94% de satisfaction</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Appels en attente</span>
+                        <div class="stat-icon calls"><i class="fas fa-bell"></i></div>
+                    </div>
+                    <div class="stat-value" id="statCalls" style="color: var(--danger);">2</div>
+                    <div class="stat-trend down">Nécessite attention</div>
+                </div>
+            </div>
+
+            <!-- ORDERS PANEL -->
+            <div class="section-panel active" id="panel-orders">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-receipt"></i> Commandes en cours</h2>
+                        <div class="section-actions">
+                            <button class="btn-sm" onclick="filterOrders('all')">Toutes</button>
+                            <button class="btn-sm" onclick="filterOrders('new')">Nouvelles</button>
+                            <button class="btn-sm primary" onclick="simulateNewOrder()"><i class="fas fa-plus"></i>
+                                Simuler</button>
+                        </div>
+                    </div>
+                    <div class="orders-grid" id="ordersGrid"></div>
+                </div>
+            </div>
+
+            <!-- CALLS PANEL -->
+            <div class="section-panel" id="panel-calls">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-bell"></i> Appels serveur</h2>
+                        <div class="section-actions">
+                            <button class="btn-sm primary" onclick="simulateCall()"><i class="fas fa-plus"></i> Simuler
+                                appel</button>
+                        </div>
+                    </div>
+                    <div class="calls-list" id="callsList"></div>
+                </div>
+            </div>
+
+            <!-- HISTORY PANEL -->
+            <div class="section-panel" id="panel-history">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-clock-rotate-left"></i> Historique des commandes</h2>
+                        <div class="section-actions">
+                            <button class="btn-sm">Aujourd'hui</button>
+                            <button class="btn-sm">Cette semaine</button>
+                        </div>
+                    </div>
+                    <div class="history-table-wrap">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>N° Commande</th>
+                                    <th>Table</th>
+                                    <th>Heure</th>
+                                    <th>Articles</th>
+                                    <th>Total</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU EDITOR PANEL -->
+            <div class="section-panel" id="panel-menu">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-book-open"></i> Gestion de la carte</h2>
+                        <div class="section-actions">
+                            <button class="btn-sm primary" onclick="openMenuModal()"><i class="fas fa-plus"></i> Ajouter
+                                un plat</button>
+                        </div>
+                    </div>
+                    <div class="menu-editor">
+                        <div class="editor-panel">
+                            <div class="editor-title">Liste des plats <span class="section-badge"
+                                    id="menuCount">13</span></div>
+                            <div class="menu-list" id="menuList"></div>
+                        </div>
+                        <div class="editor-panel">
+                            <div class="editor-title">Modifier le plat</div>
+                            <form id="menuForm" onsubmit="saveMenuItem(event)">
+                                <input type="hidden" id="editItemId">
+                                <div class="form-group">
+                                    <label class="form-label">Nom du plat</label>
+                                    <input type="text" class="form-input" id="editName" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Prix (€)</label>
+                                        <input type="number" class="form-input" id="editPrice" step="0.01" min="0"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Catégorie</label>
+                                        <select class="form-select" id="editCategory">
+                                            <option value="starters">Entrées</option>
+                                            <option value="mains">Plats</option>
+                                            <option value="desserts">Desserts</option>
+                                            <option value="drinks">Boissons</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-textarea" id="editDesc" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Image URL</label>
+                                    <input type="url" class="form-input" id="editImage" placeholder="https://...">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tags</label>
+                                    <div class="tag-selector" id="tagSelector">
+                                        <span class="tag-option" data-tag="popular" onclick="toggleTag(this)"><i
+                                                class="fas fa-fire"></i> Populaire</span>
+                                        <span class="tag-option" data-tag="veg" onclick="toggleTag(this)"><i
+                                                class="fas fa-leaf"></i> Végé</span>
+                                        <span class="tag-option" data-tag="new" onclick="toggleTag(this)"><i
+                                                class="fas fa-star"></i> Nouveau</span>
+                                        <span class="tag-option" data-tag="spicy" onclick="toggleTag(this)"><i
+                                                class="fas fa-pepper-hot"></i> Épicé</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Allergène principal</label>
+                                    <select class="form-select" id="editAllergen">
+                                        <option value="">Aucun</option>
+                                        <option value="Gluten">Gluten</option>
+                                        <option value="Lait">Lait</option>
+                                        <option value="Poisson">Poisson</option>
+                                        <option value="Fruits à coque">Fruits à coque</option>
+                                        <option value="Soja">Soja</option>
+                                        <option value="Alcool">Alcool</option>
+                                    </select>
+                                </div>
+                                <div class="modal-footer" style="margin-top: 1.5rem; padding: 0;">
+                                    <button type="button" class="btn" onclick="deleteMenuItem()">Supprimer</button>
+                                    <button type="submit" class="btn primary">Enregistrer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLES PANEL -->
+            <div class="section-panel" id="panel-tables">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="fas fa-chair"></i> Gestion des tables</h2>
+                        <div class="section-actions">
+                            <button class="btn-sm" onclick="resetAllTables()"><i class="fas fa-rotate-left"></i> Tout
+                                libérer</button>
+                            <button class="btn-sm primary" onclick="addTable()"><i class="fas fa-plus"></i>
+                                Ajouter</button>
+                        </div>
+                    </div>
+                    <div class="tables-grid" id="tablesGrid"></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS PANEL -->
+            <div class="section-panel" id="panel-settings">
+                <div class="settings-grid">
+                    <!-- Restaurant Settings -->
+                    <div class="settings-card">
+                        <div class="settings-title"><i class="fas fa-store"></i> Informations restaurant</div>
+                        <div class="form-group">
+                            <label class="form-label">Nom du restaurant</label>
+                            <input type="text" class="form-input" id="settingName" value="Le Bistrot Moderne">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Slogan</label>
+                            <input type="text" class="form-input" id="settingTagline"
+                                value="Cuisine française contemporaine">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Devise</label>
+                            <select class="form-select" id="settingCurrency">
+                                <option value="EUR" selected>Euro (€)</option>
+                                <option value="USD">Dollar ($)</option>
+                                <option value="GBP">Livre (£)</option>
+                                <option value="CHF">Franc suisse (CHF)</option>
+                            </select>
+                        </div>
+                        <button class="btn primary" style="width: 100%; margin-top: 0.5rem;"
+                            onclick="saveRestaurantSettings()">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+
+                    <!-- QR Codes -->
+                    <div class="settings-card">
+                        <div class="settings-title"><i class="fas fa-qrcode"></i> Codes QR</div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">URL de base du menu</div>
+                                <div class="setting-desc">Lien utilisé pour générer les QR codes</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <input type="url" class="form-input" id="qrBaseUrl" value="https://lebistrotmoderne.fr/menu"
+                                placeholder="https://votresite.com/menu">
+                        </div>
+                        <div class="qr-preview">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://lebistrotmoderne.fr/menu?table=1"
+                                alt="QR Preview" id="qrPreview">
+                            <div class="qr-preview-text">Table 1 — Exemple</div>
+                        </div>
+                        <button class="btn primary" style="width: 100%; margin-top: 1rem;" onclick="generateAllQR()">
+                            <i class="fas fa-download"></i> Télécharger tous les QR
+                        </button>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="settings-card">
+                        <div class="settings-title"><i class="fas fa-bell"></i> Notifications</div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Son pour nouvelles commandes</div>
+                                <div class="setting-desc">Alerte audio quand une commande arrive</div>
+                            </div>
+                            <button class="toggle active" id="toggleSound" onclick="toggleSetting(this)"></button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Son pour appels serveur</div>
+                                <div class="setting-desc">Alerte audio quand un client appelle</div>
+                            </div>
+                            <button class="toggle active" id="toggleCallSound" onclick="toggleSetting(this)"></button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Notifications navigateur</div>
+                                <div class="setting-desc">Push notifications même onglet inactif</div>
+                            </div>
+                            <button class="toggle" id="togglePush" onclick="toggleSetting(this)"></button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Mode sombre auto</div>
+                                <div class="setting-desc">Suit le thème du système</div>
+                            </div>
+                            <button class="toggle active" id="toggleDark" onclick="toggleSetting(this)"></button>
+                        </div>
+                    </div>
+
+                    <!-- Service Settings -->
+                    <div class="settings-card">
+                        <div class="settings-title"><i class="fas fa-sliders"></i> Paramètres de service</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">TVA (%)</label>
+                                <input type="number" class="form-input" id="settingTva" value="10" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Service compris</label>
+                                <select class="form-select" id="settingService">
+                                    <option value="included" selected>Inclus dans les prix</option>
+                                    <option value="extra">En supplément</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Temps estimé préparation (min)</label>
+                            <input type="number" class="form-input" id="settingPrepTime" value="15" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Message de bienvenue</label>
+                            <textarea class="form-textarea"
+                                id="settingWelcome">Scannez le QR code pour découvrir notre carte et commander directement depuis votre table.</textarea>
+                        </div>
+                        <button class="btn primary" style="width: 100%; margin-top: 0.5rem;"
+                            onclick="saveServiceSettings()">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav class="mobile-nav">
+        <button class="mobile-nav-item active" onclick="showPanel('orders')">
+            <i class="fas fa-receipt"></i> Commandes
+            <span class="mobile-badge" id="mobBadgeOrders" style="display: flex;">3</span>
+        </button>
+        <button class="mobile-nav-item" onclick="showPanel('calls')">
+            <i class="fas fa-bell"></i> Appels
+            <span class="mobile-badge" id="mobBadgeCalls" style="display: flex;">2</span>
+        </button>
+        <button class="mobile-nav-item" onclick="showPanel('history')">
+            <i class="fas fa-clock-rotate-left"></i> Historique
+        </button>
+        <button class="mobile-nav-item" onclick="showPanel('settings')">
+            <i class="fas fa-gear"></i> Plus
+        </button>
+    </nav>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Titre</h3>
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // === DATA ===
+        let menuData = {
+            starters: [
+                { id: 1, name: "Tartare de Saumon", price: 14.50, description: "Saumon frais d'Écosse, avocat, mangue, coriandre et sauce ponzu maison", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop", tags: ["popular"], allergen: "Poisson" },
+                { id: 2, name: "Burrata Crémeuse", price: 12.00, description: "Burrata des Pouilles, tomates anciennes, basilic frais et huile d'olive bio", image: "https://images.unsplash.com/photo-1529312266912-b33cf6227e24?w=400&h=300&fit=crop", tags: ["veg"], allergen: "Lait" },
+                { id: 3, name: "Foie Gras Mi-cuit", price: 18.00, description: "Foie gras de canard, chutney de figues et pain brioché toasté", image: "https://images.unsplash.com/photo-1608855238293-a8853e7f7c98?w=400&h=300&fit=crop", tags: ["popular"], allergen: "Gluten" }
+            ],
+            mains: [
+                { id: 4, name: "Magret de Canard", price: 26.50, description: "Magret rosé, sauce au miel et thym, purée de patate douce vanillée", image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop", tags: ["popular"], allergen: null },
+                { id: 5, name: "Risotto aux Truffes", price: 24.00, description: "Riz carnaroli, truffe noire fraîche et parmesan affiné 24 mois", image: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400&h=300&fit=crop", tags: ["veg"], allergen: "Lait" },
+                { id: 6, name: "Burger Wagyu", price: 22.00, description: "Bœuf Wagyu A5, cheddar affiné, oignons caramélisés et sauce secrète", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop", tags: ["new"], allergen: "Gluten" },
+                { id: 7, name: "Curry Thaï", price: 19.50, description: "Poulet mariné, lait de coco, légumes croquants et riz jasmin parfumé", image: "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&h=300&fit=crop", tags: ["new"], allergen: null }
+            ],
+            desserts: [
+                { id: 8, name: "Tiramisu Maison", price: 9.50, description: "Mascarpone onctueux, café expresso, cacao amer et biscuits savoiardi", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=300&fit=crop", tags: ["popular"], allergen: "Lait" },
+                { id: 9, name: "Crème Brûlée", price: 8.50, description: "Vanille de Madagascar, sucre cassonade caramélisé au chalumeau", image: "https://images.unsplash.com/photo-1470324161839-ce2bb6fa6bc3?w=400&h=300&fit=crop", tags: ["veg"], allergen: "Lait" },
+                { id: 10, name: "Fondant au Chocolat", price: 10.00, description: "Chocolat noir 70%, cœur coulant et glace vanille artisanale", image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop", tags: ["popular"], allergen: "Lait" }
+            ],
+            drinks: [
+                { id: 11, name: "Cocktail Signature", price: 12.00, description: "Gin infusé au romarin, citron vert et tonic artisanal", image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&h=300&fit=crop", tags: ["new"], allergen: "Alcool" },
+                { id: 12, name: "Smoothie Detox", price: 6.50, description: "Kale, pomme verte, gingembre frais, citron et spiruline", image: "https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&h=300&fit=crop", tags: ["veg", "new"], allergen: null },
+                { id: 13, name: "Café Spécialité", price: 4.50, description: "Espresso double, origine Éthiopie, notes florales et fruitées", image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=300&fit=crop", tags: [], allergen: null }
+            ]
+        };
+
+        let tables = [
+            { id: 1, number: 1, status: 'free', seats: 2, orderId: null },
+            { id: 2, number: 2, status: 'occupied', seats: 4, orderId: 'CMD-2026-0045' },
+            { id: 3, number: 3, status: 'occupied', seats: 2, orderId: 'CMD-2026-0047' },
+            { id: 4, number: 4, status: 'free', seats: 6, orderId: null },
+            { id: 5, number: 5, status: 'free', seats: 2, orderId: null },
+            { id: 6, number: 6, status: 'occupied', seats: 4, orderId: 'CMD-2026-0046' },
+            { id: 7, number: 7, status: 'call', seats: 2, orderId: null },
+            { id: 8, number: 8, status: 'occupied', seats: 4, orderId: 'CMD-2026-0044' },
+            { id: 9, number: 9, status: 'free', seats: 2, orderId: null },
+            { id: 10, number: 10, status: 'free', seats: 8, orderId: null },
+            { id: 11, number: 11, status: 'free', seats: 2, orderId: null },
+            { id: 12, number: 12, status: 'occupied', seats: 4, orderId: 'CMD-2026-0047' },
+            { id: 13, number: 13, status: 'free', seats: 2, orderId: null },
+            { id: 14, number: 14, status: 'free', seats: 4, orderId: null },
+            { id: 15, number: 15, status: 'occupied', seats: 6, orderId: 'CMD-2026-0044' }
+        ];
+
+        let orders = [
+            {
+                id: 'CMD-2026-0047', table: 12, time: new Date(Date.now() - 2 * 60000), status: 'new',
+                items: [
+                    { name: 'Tartare de Saumon', qty: 2, price: 14.50, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop' },
+                    { name: 'Magret de Canard', qty: 1, price: 26.50, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=100&h=100&fit=crop' }
+                ],
+                total: 55.50, notes: ''
+            },
+            {
+                id: 'CMD-2026-0046', table: 6, time: new Date(Date.now() - 5 * 60000), status: 'preparing',
+                items: [
+                    { name: 'Burger Wagyu', qty: 2, price: 22.00, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100&h=100&fit=crop' },
+                    { name: 'Fondant Chocolat', qty: 1, price: 10.00, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=100&h=100&fit=crop' }
+                ],
+                total: 54.00, notes: 'Sans gluten'
+            },
+            {
+                id: 'CMD-2026-0045', table: 2, time: new Date(Date.now() - 12 * 60000), status: 'preparing',
+                items: [{ name: 'Risotto aux Truffes', qty: 1, price: 24.00, image: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=100&h=100&fit=crop' }],
+                total: 24.00, notes: ''
+            },
+            {
+                id: 'CMD-2026-0044', table: 8, time: new Date(Date.now() - 18 * 60000), status: 'ready',
+                items: [
+                    { name: 'Tiramisu Maison', qty: 2, price: 9.50, image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=100&h=100&fit=crop' },
+                    { name: 'Café Spécialité', qty: 2, price: 4.50, image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=100&h=100&fit=crop' }
+                ],
+                total: 28.00, notes: ''
+            }
+        ];
+
+        let calls = [
+            { id: 1, table: 7, time: new Date(Date.now() - 1 * 60000), status: 'waiting' },
+            { id: 2, table: 12, time: new Date(Date.now() - 4 * 60000), status: 'waiting' }
+        ];
+
+        let history = [
+            { id: 'CMD-2026-0043', table: 5, time: '14:32', items: 3, total: 42.50, status: 'completed' },
+            { id: 'CMD-2026-0042', table: 9, time: '14:15', items: 2, total: 31.00, status: 'completed' },
+            { id: 'CMD-2026-0041', table: 2, time: '13:58', items: 4, total: 68.50, status: 'cancelled' },
+            { id: 'CMD-2026-0040', table: 11, time: '13:45', items: 2, total: 29.00, status: 'completed' },
+            { id: 'CMD-2026-0039', table: 6, time: '13:22', items: 3, total: 51.50, status: 'completed' }
+        ];
+
+        let orderCounter = 47;
+        let callCounter = 2;
+        let tableCounter = 15;
+        let menuItemCounter = 13;
+        let selectedMenuItem = null;
+        let selectedTags = new Set();
+
+        const categoryConfig = {
+            starters: { icon: 'fa-leaf', label: 'Entrées' },
+            mains: { icon: 'fa-utensils', label: 'Plats' },
+            desserts: { icon: 'fa-ice-cream', label: 'Desserts' },
+            drinks: { icon: 'fa-wine-glass', label: 'Boissons' }
+        };
+
+        // === INIT ===
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            renderOrders();
+            renderCalls();
+            renderHistory();
+            renderMenuList();
+            renderTables();
+            updateStats();
+            updateBadges();
+            updateMenuCount();
+        });
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('fr-FR', { hour12: false });
+            document.getElementById('currentDate').textContent = '— ' + now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+
+        // === NAVIGATION ===
+        function showPanel(panelName) {
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+
+            const target = document.getElementById('panel-' + panelName);
+            if (target) target.classList.add('active');
+
+            const navItems = document.querySelectorAll(`[onclick="showPanel('${panelName}')"]`);
+            navItems.forEach(n => n.classList.add('active'));
+        }
+
+        // === ORDERS ===
+        function renderOrders(filter = 'all') {
+            const grid = document.getElementById('ordersGrid');
+            const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><i class="fas fa-inbox"></i><p>Aucune commande ${filter === 'new' ? 'nouvelle' : ''}</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(order => {
+                const elapsed = Math.floor((Date.now() - order.time) / 60000);
+                const isUrgent = elapsed > 15 && order.status === 'new';
+                const isNew = order.status === 'new';
+
+                const itemsHtml = order.items.map(item => `
+                    <div class="order-item">
+                        <img src="${item.image}" alt="${item.name}" class="order-item-img">
+                        <div class="order-item-info">
+                            <div class="order-item-name">${item.name}</div>
+                            <div class="order-item-meta">
+                                <span class="order-item-qty">×${item.qty}</span>
+                                <span class="order-item-price">${(item.price * item.qty).toFixed(2)} €</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                let actions = '';
+                if (order.status === 'new') {
+                    actions = `
+                        <button class="btn-order prepare" onclick="updateOrderStatus('${order.id}', 'preparing')"><i class="fas fa-fire-burner"></i> Préparer</button>
+                        <button class="btn-order cancel" onclick="cancelOrder('${order.id}')"><i class="fas fa-xmark"></i></button>`;
+                } else if (order.status === 'preparing') {
+                    actions = `<button class="btn-order ready" onclick="updateOrderStatus('${order.id}', 'ready')"><i class="fas fa-check"></i> Prêt</button>`;
+                } else if (order.status === 'ready') {
+                    actions = `<button class="btn-order served" onclick="updateOrderStatus('${order.id}', 'served')"><i class="fas fa-utensils"></i> Servi</button>`;
+                }
+
+                return `
+                    <div class="order-card ${isNew ? 'new' : ''} ${isUrgent ? 'urgent' : ''}">
+                        <div class="order-header">
+                            <div class="order-id">
+                                <span class="order-number">#${order.id.split('-')[2]}</span>
+                                <span class="order-table">Table ${order.table}</span>
+                            </div>
+                            <div class="order-time ${isUrgent ? 'urgent' : ''}">
+                                <i class="fas fa-clock"></i> ${elapsed < 1 ? '< 1 min' : elapsed + ' min'}
+                            </div>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-items">${itemsHtml}</div>
+                            <div class="order-total">
+                                <span class="order-total-label">Total</span>
+                                <span class="order-total-value">${order.total.toFixed(2)} €</span>
+                            </div>
+                        </div>
+                        <div class="order-footer">${actions}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        function filterOrders(type) { renderOrders(type); }
+
+        // === CALLS ===
+        function renderCalls() {
+            const list = document.getElementById('callsList');
+            if (calls.length === 0) {
+                list.innerHTML = `<div class="empty-state"><i class="fas fa-bell-slash"></i><p>Aucun appel en attente</p></div>`;
+                return;
+            }
+
+            list.innerHTML = calls.map(call => {
+                const elapsed = Math.floor((Date.now() - call.time) / 60000);
+                return `
+                    <div class="call-card ${call.status === 'waiting' ? 'new' : ''}">
+                        <div class="call-icon"><i class="fas fa-bell"></i></div>
+                        <div class="call-info">
+                            <div class="call-table">Table ${call.table}</div>
+                            <div class="call-time"><i class="fas fa-clock"></i> ${elapsed < 1 ? 'À l\'instant' : 'Il y a ' + elapsed + ' min'}</div>
+                        </div>
+                        <span class="call-status ${call.status}">${call.status === 'waiting' ? 'En attente' : 'Pris en charge'}</span>
+                        <div class="call-actions">
+                            <button class="btn-call handle" onclick="handleCall(${call.id})"><i class="fas fa-check"></i> OK</button>
+                            <button class="btn-call dismiss" onclick="dismissCall(${call.id})"><i class="fas fa-xmark"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // === HISTORY ===
+        function renderHistory() {
+            const tbody = document.getElementById('historyTable');
+            tbody.innerHTML = history.map(h => {
+                const statusClass = h.status;
+                const statusText = h.status === 'completed' ? 'Terminée' : h.status === 'cancelled' ? 'Annulée' : 'En cours';
+                const statusIcon = h.status === 'completed' ? 'fa-check' : h.status === 'cancelled' ? 'fa-xmark' : 'fa-spinner';
+
+                return `
+                    <tr>
+                        <td><span style="font-family: var(--font-mono); color: var(--accent);">#${h.id.split('-')[2]}</span></td>
+                        <td>Table ${h.table}</td>
+                        <td style="font-family: var(--font-mono);">${h.time}</td>
+                        <td>${h.items} article${h.items > 1 ? 's' : ''}</td>
+                        <td style="font-family: var(--font-mono); font-weight: 500;">${h.total.toFixed(2)} €</td>
+                        <td><span class="status-pill ${statusClass}"><i class="fas ${statusIcon} status-dot-sm"></i> ${statusText}</span></td>
+                    </tr>`;
+            }).join('');
+        }
+
+        // === MENU EDITOR ===
+        function renderMenuList() {
+            const list = document.getElementById('menuList');
+            let allItems = [];
+            Object.keys(menuData).forEach(cat => {
+                menuData[cat].forEach(item => {
+                    allItems.push({ ...item, category: cat });
+                });
+            });
+
+            document.getElementById('menuCount').textContent = allItems.length;
+
+            list.innerHTML = allItems.map(item => `
+                <div class="menu-list-item ${selectedMenuItem === item.id ? 'active' : ''}" onclick="selectMenuItem(${item.id})">
+                    <img src="${item.image}" alt="${item.name}" class="menu-list-img">
+                    <div class="menu-list-info">
+                        <div class="menu-list-name">${item.name}</div>
+                        <div class="menu-list-meta">
+                            <span class="menu-list-price">${item.price.toFixed(2)} €</span>
+                            <span style="color: var(--text-muted);">•</span>
+                            <span>${categoryConfig[item.category].label}</span>
+                            ${item.allergen ? `<span style="color: var(--text-muted);">•</span><span style="color: var(--danger);">${item.allergen}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="menu-list-actions">
+                        <button class="btn-xs" onclick="event.stopPropagation(); selectMenuItem(${item.id})"><i class="fas fa-pen"></i></button>
+                        <button class="btn-xs danger" onclick="event.stopPropagation(); deleteMenuItemConfirm(${item.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectMenuItem(id) {
+            selectedMenuItem = id;
+            let item = null, cat = null;
+            Object.keys(menuData).forEach(c => {
+                const found = menuData[c].find(i => i.id === id);
+                if (found) { item = found; cat = c; }
+            });
+            if (!item) return;
+
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editName').value = item.name;
+            document.getElementById('editPrice').value = item.price;
+            document.getElementById('editCategory').value = cat;
+            document.getElementById('editDesc').value = item.description;
+            document.getElementById('editImage').value = item.image;
+            document.getElementById('editAllergen').value = item.allergen || '';
+
+            selectedTags = new Set(item.tags || []);
+            document.querySelectorAll('.tag-option').forEach(tag => {
+                tag.classList.toggle('selected', selectedTags.has(tag.dataset.tag));
+            });
+
+            renderMenuList();
+        }
+
+        function toggleTag(el) {
+            const tag = el.dataset.tag;
+            if (selectedTags.has(tag)) {
+                selectedTags.delete(tag);
+                el.classList.remove('selected');
+            } else {
+                selectedTags.add(tag);
+                el.classList.add('selected');
+            }
+        }
+
+        function saveMenuItem(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editItemId').value);
+            const name = document.getElementById('editName').value;
+            const price = parseFloat(document.getElementById('editPrice').value);
+            const category = document.getElementById('editCategory').value;
+            const description = document.getElementById('editDesc').value;
+            const image = document.getElementById('editImage').value || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop';
+            const allergen = document.getElementById('editAllergen').value || null;
+
+            if (!id) {
+                // New item
+                menuItemCounter++;
+                const newItem = {
+                    id: menuItemCounter,
+                    name, price, description, image,
+                    tags: Array.from(selectedTags),
+                    allergen
+                };
+                menuData[category].push(newItem);
+                showToast('Plat ajouté', `"${name}" ajouté à ${categoryConfig[category].label}`, 'success');
+            } else {
+                // Update existing
+                Object.keys(menuData).forEach(cat => {
+                    const idx = menuData[cat].findIndex(i => i.id === id);
+                    if (idx !== -1) {
+                        if (cat === category) {
+                            menuData[cat][idx] = { ...menuData[cat][idx], name, price, description, image, tags: Array.from(selectedTags), allergen };
+                        } else {
+                            const item = menuData[cat].splice(idx, 1)[0];
+                            item.name = name; item.price = price; item.description = description;
+                            item.image = image; item.tags = Array.from(selectedTags); item.allergen = allergen;
+                            menuData[category].push(item);
+                        }
+                    }
+                });
+                showToast('Plat mis à jour', `"${name}" modifié`, 'success');
+            }
+
+            renderMenuList();
+            updateMenuCount();
+        }
+
+        function openMenuModal() {
+            selectedMenuItem = null;
+            document.getElementById('editItemId').value = '';
+            document.getElementById('editName').value = '';
+            document.getElementById('editPrice').value = '';
+            document.getElementById('editDesc').value = '';
+            document.getElementById('editImage').value = '';
+            document.getElementById('editAllergen').value = '';
+            selectedTags = new Set();
+            document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+            renderMenuList();
+            document.getElementById('editName').focus();
+        }
+
+        function deleteMenuItem() {
+            if (!selectedMenuItem) return;
+            deleteMenuItemConfirm(selectedMenuItem);
+        }
+
+        function deleteMenuItemConfirm(id) {
+            if (!confirm('Supprimer ce plat ?')) return;
+            Object.keys(menuData).forEach(cat => {
+                menuData[cat] = menuData[cat].filter(i => i.id !== id);
+            });
+            selectedMenuItem = null;
+            document.getElementById('editItemId').value = '';
+            document.getElementById('editName').value = '';
+            document.getElementById('editPrice').value = '';
+            document.getElementById('editDesc').value = '';
+            document.getElementById('editImage').value = '';
+            document.getElementById('editAllergen').value = '';
+            selectedTags = new Set();
+            document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+            renderMenuList();
+            updateMenuCount();
+            showToast('Plat supprimé', 'Le plat a été retiré de la carte', 'info');
+        }
+
+        function updateMenuCount() {
+            let count = 0;
+            Object.values(menuData).forEach(arr => count += arr.length);
+            document.getElementById('menuCount').textContent = count;
+        }
+
+        // === TABLES ===
+        function renderTables() {
+            const grid = document.getElementById('tablesGrid');
+            grid.innerHTML = tables.map(table => {
+                const hasCall = calls.some(c => c.table === table.number && c.status === 'waiting');
+                const status = hasCall ? 'call' : table.status;
+                const statusClass = status;
+                const statusText = status === 'free' ? 'Libre' : status === 'occupied' ? 'Occupée' : 'Appel !';
+                const statusColor = status === 'free' ? 'free' : status === 'occupied' ? 'occupied' : 'call';
+
+                const baseUrl = document.getElementById('qrBaseUrl')?.value || 'https://lebistrotmoderne.fr/menu';
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(baseUrl + '?table=' + table.number)}`;
+
+                return `
+                    <div class="table-card ${statusClass}" onclick="showTableDetail(${table.id})">
+                        <div class="table-number">${table.number}</div>
+                        <span class="table-status ${statusColor}">${statusText}</span>
+                        <div class="table-info">${table.seats} places</div>
+                        <div class="table-qr">
+                            <img src="${qrUrl}" alt="QR Table ${table.number}">
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function showTableDetail(tableId) {
+            const table = tables.find(t => t.id === tableId);
+            if (!table) return;
+
+            const baseUrl = document.getElementById('qrBaseUrl')?.value || 'https://lebistrotmoderne.fr/menu';
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(baseUrl + '?table=' + table.number)}`;
+
+            document.getElementById('modalTitle').textContent = `Table ${table.number}`;
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <img src="${qrUrl}" alt="QR Table ${table.number}" style="width: 200px; height: 200px; border-radius: var(--radius-md);">
+                    <p style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.85rem;">Scannez pour ouvrir le menu</p>
+                    <p style="font-family: var(--font-mono); color: var(--accent); font-size: 0.8rem; margin-top: 0.25rem;">${baseUrl}?table=${table.number}</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre de places</label>
+                        <input type="number" class="form-input" id="editSeats" value="${table.seats}" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Statut</label>
+                        <select class="form-select" id="editTableStatus">
+                            <option value="free" ${table.status === 'free' ? 'selected' : ''}>Libre</option>
+                            <option value="occupied" ${table.status === 'occupied' ? 'selected' : ''}>Occupée</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="closeModal()">Fermer</button>
+                    <button class="btn primary" onclick="saveTableDetail(${table.id})">Enregistrer</button>
+                    <button class="btn" onclick="downloadQR(${table.number})"><i class="fas fa-download"></i> QR</button>
+                </div>
+            `;
+            openModal();
+        }
+
+        function saveTableDetail(tableId) {
+            const table = tables.find(t => t.id === tableId);
+            if (!table) return;
+            table.seats = parseInt(document.getElementById('editSeats').value) || 2;
+            table.status = document.getElementById('editTableStatus').value;
+            closeModal();
+            renderTables();
+            showToast('Table mise à jour', `Table ${table.number} modifiée`, 'success');
+        }
+
+        function addTable() {
+            tableCounter++;
+            tables.push({ id: tableCounter, number: tableCounter, status: 'free', seats: 2, orderId: null });
+            renderTables();
+            showToast('Table ajoutée', `Table ${tableCounter} créée`, 'success');
+        }
+
+        function resetAllTables() {
+            if (!confirm('Libérer toutes les tables ?')) return;
+            tables.forEach(t => { t.status = 'free'; t.orderId = null; });
+            renderTables();
+            showToast('Tables libérées', 'Toutes les tables sont maintenant libres', 'success');
+        }
+
+        function downloadQR(tableNum) {
+            const baseUrl = document.getElementById('qrBaseUrl')?.value || 'https://lebistrotmoderne.fr/menu';
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(baseUrl + '?table=' + tableNum)}`;
+            window.open(qrUrl, '_blank');
+        }
+
+        // === SETTINGS ===
+        function toggleSetting(el) {
+            el.classList.toggle('active');
+        }
+
+        function saveRestaurantSettings() {
+            const name = document.getElementById('settingName').value;
+            const tagline = document.getElementById('settingTagline').value;
+            document.querySelector('.brand-text').textContent = name;
+            document.querySelector('.brand-sub').textContent = tagline;
+            showToast('Paramètres enregistrés', 'Informations restaurant mises à jour', 'success');
+        }
+
+        function saveServiceSettings() {
+            showToast('Paramètres enregistrés', 'Configuration service mise à jour', 'success');
+        }
+
+        function generateAllQR() {
+            showToast('Génération QR', 'Téléchargement de tous les codes QR...', 'info');
+            tables.forEach((table, i) => {
+                setTimeout(() => downloadQR(table.number), i * 500);
+            });
+        }
+
+        // === ACTIONS ===
+        function updateOrderStatus(orderId, newStatus) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (newStatus === 'served') {
+                history.unshift({
+                    id: order.id, table: order.table,
+                    time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                    items: order.items.reduce((a, b) => a + b.qty, 0),
+                    total: order.total, status: 'completed'
+                });
+                orders = orders.filter(o => o.id !== orderId);
+                const table = tables.find(t => t.orderId === orderId);
+                if (table) { table.status = 'free'; table.orderId = null; renderTables(); }
+                showToast('Commande servie', `Table ${order.table} — ${order.total.toFixed(2)} €`, 'success');
+            } else {
+                order.status = newStatus;
+                const messages = { preparing: 'En préparation', ready: 'Prête à servir' };
+                showToast(messages[newStatus], `Commande #${order.id.split('-')[2]} — Table ${order.table}`, 'info');
+            }
+
+            renderOrders();
+            renderHistory();
+            updateStats();
+            updateBadges();
+        }
+
+        function cancelOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            history.unshift({
+                id: order.id, table: order.table,
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                items: order.items.reduce((a, b) => a + b.qty, 0),
+                total: order.total, status: 'cancelled'
+            });
+            orders = orders.filter(o => o.id !== orderId);
+            const table = tables.find(t => t.orderId === orderId);
+            if (table) { table.status = 'free'; table.orderId = null; renderTables(); }
+            showToast('Commande annulée', `Table ${order.table}`, 'error');
+            renderOrders();
+            renderHistory();
+            updateStats();
+            updateBadges();
+        }
+
+        function handleCall(callId) {
+            const call = calls.find(c => c.id === callId);
+            if (!call) return;
+            call.status = 'handled';
+            showToast('Appel pris en charge', `Table ${call.table}`, 'success');
+            renderCalls();
+            renderTables();
+            updateStats();
+            updateBadges();
+        }
+
+        function dismissCall(callId) {
+            calls = calls.filter(c => c.id !== callId);
+            renderCalls();
+            renderTables();
+            updateStats();
+            updateBadges();
+        }
+
+        // === SIMULATIONS ===
+        function simulateNewOrder() {
+            orderCounter++;
+            const tablesArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+            const freeTables = tables.filter(t => t.status === 'free').map(t => t.number);
+            const targetTable = freeTables.length > 0 ? freeTables[Math.floor(Math.random() * freeTables.length)] : tablesArr[Math.floor(Math.random() * tablesArr.length)];
+
+            let allItems = [];
+            Object.values(menuData).forEach(arr => allItems.push(...arr));
+            const numItems = Math.floor(Math.random() * 3) + 1;
+            const selectedItems = [];
+            let total = 0;
+
+            for (let i = 0; i < numItems; i++) {
+                const item = allItems[Math.floor(Math.random() * allItems.length)];
+                const qty = Math.floor(Math.random() * 2) + 1;
+                selectedItems.push({ name: item.name, qty, price: item.price, image: item.image });
+                total += item.price * qty;
+            }
+
+            const newOrder = {
+                id: `CMD-2026-${String(orderCounter).padStart(4, '0')}`,
+                table: targetTable, time: new Date(), status: 'new',
+                items: selectedItems, total: total, notes: ''
+            };
+
+            orders.unshift(newOrder);
+            const table = tables.find(t => t.number === targetTable);
+            if (table) { table.status = 'occupied'; table.orderId = newOrder.id; }
+
+            renderOrders();
+            renderTables();
+            updateStats();
+            updateBadges();
+            showToast('Nouvelle commande', `Table ${targetTable} — ${total.toFixed(2)} €`, 'info');
+        }
+
+        function simulateCall() {
+            callCounter++;
+            const tablesArr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+            const newCall = {
+                id: callCounter,
+                table: tablesArr[Math.floor(Math.random() * tablesArr.length)],
+                time: new Date(), status: 'waiting'
+            };
+            calls.unshift(newCall);
+            renderCalls();
+            renderTables();
+            updateStats();
+            updateBadges();
+            showToast('Nouvel appel', `Table ${newCall.table} demande un serveur`, 'error');
+        }
+
+        // === STATS & BADGES ===
+        function updateStats() {
+            const preparing = orders.filter(o => o.status === 'preparing').length;
+            const ready = orders.filter(o => o.status === 'ready').length;
+            const waitingCalls = calls.filter(c => c.status === 'waiting').length;
+            document.getElementById('statPending').textContent = preparing + ready;
+            document.getElementById('statCalls').textContent = waitingCalls;
+            document.getElementById('statCalls').style.color = waitingCalls > 0 ? 'var(--danger)' : 'var(--text-primary)';
+        }
+
+        function updateBadges() {
+            const newOrders = orders.filter(o => o.status === 'new').length;
+            const waitingCalls = calls.filter(c => c.status === 'waiting').length;
+
+            document.getElementById('navBadgeOrders').textContent = newOrders;
+            document.getElementById('navBadgeOrders').style.display = newOrders > 0 ? 'flex' : 'none';
+            document.getElementById('navBadgeCalls').textContent = waitingCalls;
+            document.getElementById('navBadgeCalls').style.display = waitingCalls > 0 ? 'flex' : 'none';
+
+            document.getElementById('mobBadgeOrders').textContent = newOrders;
+            document.getElementById('mobBadgeOrders').style.display = newOrders > 0 ? 'flex' : 'none';
+            document.getElementById('mobBadgeCalls').textContent = waitingCalls;
+            document.getElementById('mobBadgeCalls').style.display = waitingCalls > 0 ? 'flex' : 'none';
+        }
+
+        function refreshData() {
+            renderOrders(); renderCalls(); renderHistory(); renderTables(); renderMenuList();
+            updateStats(); updateBadges();
+            showToast('Données actualisées', 'Toutes les informations sont à jour', 'success');
+        }
+
+        // === MODAL ===
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // === TOAST ===
+        function showToast(title, text, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: 'fa-check', error: 'fa-xmark', info: 'fa-bell' };
+            const colors = { success: 'success', error: 'error', info: 'info' };
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <div class="toast-icon ${colors[type]}"><i class="fas ${icons[type]}"></i></div>
+                <div class="toast-content"><div class="toast-title">${title}</div><div class="toast-text">${text}</div></div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0'; toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Auto-refresh
+        setInterval(() => { renderOrders(); updateStats(); }, 30000);
+    </script>
+</body>
+
+</html>
